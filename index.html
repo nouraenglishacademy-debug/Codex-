@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura CodeForge OS | محاكي ومحرر الأكواد الاحترافي</title>
+    <!-- Bootstrap 5.3.3 RTL CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/text/bootstrap.rtl.min.css">
+    <!-- Font Awesome 6.4.0 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Cairo & Fira Code -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark-core: #09090b;
+            --bg-card: #141417;
+            --gold-bright: #d4af37;
+            --gold-gradient: linear-gradient(135deg, #f3e5ab 0%, #d4af37 50%, #aa7c11 100%);
+            --border-glow: rgba(212, 175, 55, 0.15);
+            --text-gray: #a0a0a5;
+        }
+
+        body {
+            background-color: var(--bg-dark-core);
+            color: #ffffff;
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .gold-brand {
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+        }
+
+        .editor-card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.3s ease;
+        }
+
+        .editor-card:focus-within {
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
+        }
+
+        .editor-header {
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .code-textarea {
+            width: 100%;
+            height: 160px;
+            background-color: #0e0e11 !important;
+            color: #f8f8f2 !important;
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            border: none;
+            padding: 15px;
+            resize: vertical;
+            outline: none;
+            direction: ltr;
+            text-align: left;
+            tab-size: 4;
+        }
+
+        .preview-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            border: 2px solid var(--border-glow);
+            overflow: hidden;
+            height: 520px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .preview-header {
+            background-color: #1e1e24;
+            color: #fff;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        #previewIframe {
+            width: 100%;
+            height: calc(100% - 41px);
+            border: none;
+            background-color: #ffffff;
+        }
+
+        .tech-badge {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .btn-action {
+            border-radius: 8px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Premium Navbar -->
+    <nav class="navbar navbar-dark py-3 mb-4" style="background-color: var(--bg-card); border-bottom: 1px solid var(--border-glow);">
+        <div class="container-fluid px-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <span class="navbar-brand fs-3 m-0">
+                <span class="gold-brand"><i class="fa-solid fa-code-branch text-warning me-2"></i> AURA CODEFORGE OS</span>
+            </span>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-secondary btn-action text-white border-secondary-subtle px-3" onclick="clearEditors()">
+                    <i class="fa-solid fa-eraser me-1"></i> تنظيف
+                </button>
+                <button class="btn btn-outline-warning btn-action px-3" onclick="injectTemplate()">
+                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i> كود جاهز
+                </button>
+                <button class="btn btn-warning btn-action px-4 text-dark" style="background: var(--gold-gradient); border: none;" onclick="compileCode()">
+                    <i class="fa-solid fa-play me-1"></i> تشغيل المحاكي
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Workspace Container -->
+    <div class="container-fluid px-4">
+        <div class="row g-4">
+            
+            <!-- Editors Panel -->
+            <div class="col-xl-6 d-flex flex-column gap-3">
+                <div class="editor-card">
+                    <div class="editor-header d-flex justify-content-between align-items-center">
+                        <span><i class="fa-brands fa-html5 text-danger me-2"></i> هيكل الصفحة (HTML5)</span>
+                        <span class="badge bg-danger tech-badge">Staged</span>
+                    </div>
+                    <textarea id="htmlCode" class="code-textarea" placeholder="<!-- اكتب أكواد الـ HTML هنا -->" oninput="autoCompile()"></textarea>
+                </div>
+
+                <div class="editor-card">
+                    <div class="editor-header d-flex justify-content-between align-items-center">
+                        <span><i class="fa-brands fa-css3-alt text-info me-2"></i> هندسة التصميم (CSS3)</span>
+                        <span class="badge bg-info tech-badge">Scoped</span>
+                    </div>
+                    <textarea id="cssCode" class="code-textarea" placeholder="/* اكتب قواعد الـ CSS هنا */" oninput="autoCompile()"></textarea>
+                </div>
+
+                <div class="editor-card">
+                    <div class="editor-header d-flex justify-content-between align-items-center">
+                        <span><i class="fa-brands fa-js text-warning me-2"></i> المحرك التفاعلي (JavaScript)</span>
+                        <span class="badge bg-warning text-dark tech-badge">Dynamic</span>
+                    </div>
+                    <textarea id="jsCode" class="code-textarea" placeholder="// اكتب منطق الجافا سكريبت هنا" oninput="autoCompile()"></textarea>
+                </div>
+            </div>
+
+            <!-- Preview Panel -->
+            <div class="col-xl-6">
+                <div class="preview-container sticky-top" style="top: 100px; z-index: 100;">
+                    <div class="preview-header d-flex justify-content-between align-items-center">
+                        <span><i class="fa-solid fa-display text-warning me-2"></i> شاشة العرض والإنتاج الحية (Live Output)</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="spinner-grow spinner-grow-sm text-success" role="status" id="liveStatusGlow"></span>
+                            <span class="small text-muted font-monospace" style="font-size: 12px;">Secure Sandbox Bypass</span>
+                        </div>
+                    </div>
+                    <!-- تم تفعيل خاصية allow-same-origin لحل المشكلة الأمنية للملفات المحلية -->
+                    <iframe id="previewIframe" sandbox="allow-scripts allow-same-origin"></iframe>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // دالة التجميع والحقن الآمن المتوافقة مع البروتوكولات المحلية والـ Web Matrix
+        function compileCode() {
+            const html = document.getElementById('htmlCode').value;
+            const css = document.getElementById('cssCode').value;
+            const js = document.getElementById('jsCode').value;
+            const iframe = document.getElementById('previewIframe');
+
+            const sourceCode = `
+                <!DOCTYPE html>
+                <html lang="ar">
+                <head>
+                    <meta charset="UTF-8">
+                    <style>
+                        body { font-family: sans-serif; transition: all 0.3s ease; padding: 15px; }
+                        ${css}
+                    </style>
+                </head>
+                <body>
+                    ${html}
+                    <script>
+                        try {
+                            ${js}
+                        } catch (err) {
+                            console.error("Error executing custom JS: ", err.message);
+                        }
+                    <\/script>
+                </body>
+                </html>
+            `;
+
+            // الحل القاطع: نقوم بالوصول للوثيقة وحقنها بشكل مباشر ومستقر تزامناً مع الأذونات الجديدة
+            try {
+                const doc = iframe.contentDocument || iframe.contentWindow.document;
+                doc.open();
+                doc.write(sourceCode);
+                doc.close();
+            } catch (error) {
+                // خطة بديلة فائقة الذكاء (Fallback System) في حال كانت بعض المتصفحات تفرض حظراً جدارياً متشدداً
+                iframe.src = "data:text/html;charset=utf-8," + encodeURIComponent(sourceCode);
+            }
+        }
+
+        let compileTimeout;
+        function autoCompile() {
+            const glow = document.getElementById('liveStatusGlow');
+            glow.classList.replace('text-success', 'text-warning');
+            
+            // استخدام Debounce لتقليل استهلاك موارد المعالج أثناء الكتابة السريعة
+            clearTimeout(compileTimeout);
+            compileTimeout = setTimeout(() => {
+                compileCode();
+                glow.classList.replace('text-warning', 'text-success');
+            }, 300);
+        }
+
+        function clearEditors() {
+            if (confirm("هل تريد إفراغ ساحة التطوير بالكامل؟")) {
+                document.getElementById('htmlCode').value = '';
+                document.getElementById('cssCode').value = '';
+                document.getElementById('jsCode').value = '';
+                compileCode();
+            }
+        }
+
+        function injectTemplate() {
+            document.getElementById('htmlCode').value = 
+`<div class="card-hero">
+    <h1>مرحباً بك في عالم البرمجة! 👑</h1>
+    <p>اضغط على الزر بالأسفل لتشهد سحر الجافا سكريبت الحي المتجاوب تماماً.</p>
+    <button id="magicBtn">اضغط هنا لإطلاق التأثير!</button>
+</div>`;
+
+            document.getElementById('cssCode').value = 
+`body {
+    background: #0d0d11;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 80vh;
+    margin: 0;
+}
+.card-hero {
+    background: #16161a;
+    border: 2px solid #d4af37;
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(212,175,55,0.15);
+    color: #fff;
+}
+h1 { color: #d4af37; margin-bottom: 10px; font-size: 24px; }
+p { color: #a0a0a5; font-size: 14px; }
+button {
+    background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 50%, #aa7c11 100%);
+    border: none; padding: 12px 24px; font-weight: bold;
+    border-radius: 8px; cursor: pointer; margin-top: 15px;
+    transition: transform 0.2s;
+}
+button:hover { transform: scale(1.05); }`;
+
+            document.getElementById('jsCode').value = 
+`document.getElementById('magicBtn').addEventListener('click', () => {
+    alert('🔥 تم سحق الخطأ الأمني وحقن الأكواد بنجاح كامل!');
+    document.querySelector('.card-hero').style.borderColor = '#198754';
+});`;
+
+            compileCode();
+        }
+
+        window.onload = function() {
+            injectTemplate();
+        };
+    </script>
+</body>
+</html>
